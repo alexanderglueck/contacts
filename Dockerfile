@@ -21,10 +21,10 @@
 #   docker build --target dev        -t contacts:dev  .
 #   docker build --target testing    -t contacts:test .
 #
-# Pinned: PHP 8.5, Node 24, Composer 2.9.
+# Pinned: PHP 8.5, Node 26, Composer 2.9.
 
 ARG PHP_VERSION=8.5
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
 ARG COMPOSER_VERSION=2.11
 
 
@@ -210,7 +210,7 @@ FROM base AS dev
 RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini" && \
     install-php-extensions xdebug pcov
 
-RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION:-24}.x | bash - && \
+RUN curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION:-26}.x | bash - && \
     apt-get install -y --no-install-recommends nodejs && \
     rm -rf /var/lib/apt/lists/*
 
