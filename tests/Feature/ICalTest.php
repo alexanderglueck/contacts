@@ -71,6 +71,27 @@ class ICalTest extends TestCase
     }
 
     #[Test]
+    public function the_first_day_of_the_feed_stays_in_the_old_year()
+    {
+        // The feed starts 30 days back, on 2026-12-01, and ends in 2027.
+        $this->travelTo('2026-12-31 12:00:00');
+
+        $user = $this->createUser();
+        Sanctum::actingAs($user);
+
+        create(Contact::class, [
+            'firstname' => 'First', 'lastname' => 'Day',
+            'date_of_birth' => '1990-12-01',
+            'active' => 1, 'created_by' => $user->id, 'updated_by' => $user->id,
+        ]);
+
+        $body = $this->get(route('ical'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('DTSTART;VALUE=DATE:20261201', $body);
+        $this->assertStringNotContainsString('DTSTART;VALUE=DATE:20271201', $body);
+    }
+
+    #[Test]
     public function a_real_sanctum_token_in_the_query_authenticates_the_feed()
     {
         // Exercises the actual Google-Calendar path: a personal access token

@@ -85,7 +85,8 @@ class CalendarController extends Controller
     private function processEvent(&$events, $event, $eventDate, $fromRaw, $toRaw, $fromYear, $toYear): void
     {
         if ($fromYear < $toYear) {
-            $fromCase = intval($fromYear . $eventDate->format('md')) > intval($fromRaw->format('Ymd'))
+            // The first day of the window counts, otherwise it moves to the next year.
+            $fromCase = intval($fromYear . $eventDate->format('md')) >= intval($fromRaw->format('Ymd'))
                 && intval($fromYear . $eventDate->format('md')) < intval($toRaw->format('Ymd'));
         } else {
             $fromCase = true;

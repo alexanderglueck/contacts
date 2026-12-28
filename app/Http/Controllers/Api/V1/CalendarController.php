@@ -184,8 +184,9 @@ class CalendarController extends Controller
     ): void {
         if ($fromYear < $toYear) {
             // Window straddles a year boundary — pick whichever year's
-            // recurrence actually falls between from and to.
-            $fromCase = (int) ($fromYear.$eventDate->format('md')) > (int) $from->format('Ymd')
+            // recurrence actually falls between from and to. The first day of
+            // the window counts, otherwise it moves to the next year.
+            $fromCase = (int) ($fromYear.$eventDate->format('md')) >= (int) $from->format('Ymd')
                 && (int) ($fromYear.$eventDate->format('md')) < (int) $to->format('Ymd');
         } else {
             $fromCase = true;

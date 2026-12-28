@@ -44,7 +44,7 @@ class ICalController extends Controller
             if ($fromYear < $toYear) {
 
                 /**
-                 * If the concatenated event date with the from year is greater than the raw from date, then the event is in the old year.
+                 * If the concatenated event date with the from year is on or after the raw from date, then the event is in the old year.
                  * Example:
                  *   2016 12 27 > 2016 12 26 && 2016 12 27 < 2017 02 06
                  *      from case true
@@ -53,7 +53,7 @@ class ICalController extends Controller
                  *      from case false
                  *      event from the new year
                  */
-                if (intval($fromYear . $eventDate->format('md')) > intval($fromRaw->format('Ymd')) && intval($fromYear . $eventDate->format('md')) < intval($toRaw->format('Ymd'))) {
+                if (intval($fromYear . $eventDate->format('md')) >= intval($fromRaw->format('Ymd')) && intval($fromYear . $eventDate->format('md')) < intval($toRaw->format('Ymd'))) {
                     $fromCase = true;
                 } else {
                     $fromCase = false;

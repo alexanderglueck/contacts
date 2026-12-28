@@ -130,6 +130,39 @@ class CalendarTest extends TestCase
         $this->assertCount(3, $response->json('data'));
     }
 
+    /**
+     * A window over New Year: the first day belongs to the old year. It once
+     * moved to the next year, so today's birthdays were 365 days away.
+     */
+    #[Test]
+    public function events_keep_the_first_day_of_a_window_over_new_year_in_the_old_year()
+    {
+        $user = $this->createUser();
+        Sanctum::actingAs($user);
+
+        foreach (['First' => '1990-12-28', 'Later' => '1990-12-30', 'January' => '1990-01-02'] as $name => $birthday) {
+            create(Contact::class, [
+                'firstname' => $name, 'date_of_birth' => $birthday, 'active' => 1,
+                'created_by' => $user->id, 'updated_by' => $user->id,
+            ]);
+        }
+
+        $expected = ['2026-12-28', '2026-12-30', '2027-01-02'];
+
+        $api = $this->getJson(route('api.v1.calendar.events', [
+            'from' => '2026-12-28',
+            'to' => '2027-01-04',
+        ]))->assertOk();
+        $this->assertSame($expected, collect($api->json('data'))->pluck('date')->all());
+        $this->assertSame([36, 36, 37], collect($api->json('data'))->pluck('years')->all());
+
+        $web = $this->actingAs($user)->getJson(route('calendar.events', [
+            'start' => '2026-12-28',
+            'end' => '2027-01-04',
+        ]))->assertOk();
+        $this->assertSame($expected, collect($web->json())->pluck('start')->sort()->values()->all());
+    }
+
     #[Test]
     public function events_rejects_missing_or_invalid_date_params()
     {
